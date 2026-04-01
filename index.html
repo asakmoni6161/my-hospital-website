@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Max Hospital Ltd. | Precision Healthcare Chakaria</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        :root {
+            --primary: #0077b6;
+            --primary-dark: #023e8a;
+            --secondary: #00b894;
+            --accent: #ff7675;
+            --bg-light: #f4f7f6;
+            --white: #ffffff;
+            --text-main: #2d3436;
+            --text-muted: #636e72;
+            --glass: rgba(255, 255, 255, 0.8);
+            --shadow-sm: 0 4px 20px rgba(0,0,0,0.05);
+            --shadow-lg: 0 15px 40px rgba(0,0,0,0.12);
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        /* Dark Mode Variables */
+        body.dark-mode {
+            --bg-light: #121212;
+            --white: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #b0b0b0;
+            --glass: rgba(30, 30, 30, 0.8);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-light); color: var(--text-main); line-height: 1.6; overflow-x: hidden; transition: background 0.3s ease; }
+        h1, h2, h3, .logo { font-family: 'Poppins', sans-serif; font-weight: 700; }
+        ul { list-style: none; }
+        a { text-decoration: none; color: inherit; }
+
+        /* --- PRELOADER --- */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #fff; z-index: 9999; display: flex; justify-content: center; align-items: center;
+        }
+        .spinner { width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* --- NAVIGATION (GLASSMORPHISM) --- */
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 20px 8%;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; transition: var(--transition);
+        }
+        nav.sticky { background: var(--glass); backdrop-filter: blur(15px); padding: 12px 8%; box-shadow: var(--shadow-sm); }
+        .logo { font-size: 1.6rem; color: var(--primary); display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .nav-links { display: flex; gap: 25px; }
+        .nav-links li a { font-weight: 500; font-size: 0.95rem; cursor: pointer; transition: 0.3s; position: relative; }
+        .nav-links li a:hover, .nav-links li a.active { color: var(--primary); }
+        .nav-links li a.active::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 100%; height: 2px; background: var(--primary); }
+        
+        .nav-btns { display: flex; align-items: center; gap: 15px; }
+        .theme-toggle { cursor: pointer; font-size: 1.2rem; color: var(--text-main); }
+
+        /* --- VIRTUAL PAGE SYSTEM --- */
+        .v-page { display: none; min-height: 100vh; padding-top: 80px; animation: pageFade 0.6s ease; }
+        .v-page.active { display: block; }
+        @keyframes pageFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 100vh; display: flex; align-items: center; padding: 0 8%;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.4)), 
+                        url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&q=80&w=2053');
+            background-size: cover; background-position: center; color: #fff; position: relative;
+        }
+        .hero-content { max-width: 700px; }
+        .hero h1 { font-size: 4.2rem; line-height: 1.1; margin-bottom: 20px; }
+        .hero p { font-size: 1.2rem; opacity: 0.9; margin-bottom: 35px; }
+        .btn { padding: 15px 35px; border-radius: 50px; font-weight: 600; cursor: pointer; transition: var(--transition); border: none; display: inline-block; }
+        .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 10px 25px rgba(0, 119, 182, 0.4); }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(0, 119, 182, 0.6); }
+        .btn-secondary { background: transparent; border: 2px solid #fff; color: #fff; margin-left: 15px; }
+        
+        /* Floating Cards */
+        .floating-cards { position: absolute; bottom: -50px; left: 8%; right: 8%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .f-card { background: var(--white); padding: 30px; border-radius: 15px; box-shadow: var(--shadow-lg); color: var(--text-main); display: flex; align-items: center; gap: 20px; transition: 0.3s; }
+        .f-card:hover { transform: translateY(-10px); }
+        .f-card i { font-size: 2.5rem; color: var(--primary); }
+
+        /* --- STATS SECTION --- */
+        .stats { padding: 120px 8% 60px; display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; }
+        .stat-item h2 { font-size: 3.2rem; color: var(--primary); margin-bottom: 5px; }
+        .stat-item p { font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- DOCTORS GRID --- */
+        .container { padding: 60px 8%; }
+        .section-header { text-align: center; margin-bottom: 50px; }
+        .section-header h2 { font-size: 2.5rem; color: var(--primary); margin-bottom: 10px; }
+        .search-filter { display: flex; justify-content: center; gap: 15px; margin-bottom: 40px; }
+        .search-filter input, .search-filter select { padding: 12px 25px; border-radius: 30px; border: 1px solid #ddd; background: var(--white); color: var(--text-main); }
+        
+        .doc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
+        .doc-card { background: var(--white); border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-sm); transition: var(--transition); border: 1px solid rgba(0,0,0,0.03); }
+        .doc-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-lg); }
+        .doc-img { width: 100%; height: 320px; object-fit: cover; }
+        .doc-info { padding: 20px; text-align: center; }
+        .doc-info h3 { margin-bottom: 5px; color: var(--primary); }
+        .doc-info p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px; }
+
+        /* --- MODAL SYSTEM --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 2000; display: none; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+        .modal-content { background: var(--white); width: 90%; max-width: 600px; border-radius: 25px; padding: 40px; position: relative; animation: modalIn 0.4s ease; }
+        @keyframes modalIn { from { opacity: 0; scale: 0.9; } to { opacity: 1; scale: 1; } }
+        .close-modal { position: absolute; top: 20px; right: 20px; font-size: 1.5rem; cursor: pointer; }
+
+        /* --- TEST LIST TABLE --- */
+        .table-container { background: var(--white); border-radius: 20px; padding: 30px; box-shadow: var(--shadow-sm); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { text-align: left; padding: 18px; background: #f8fbff; color: var(--primary); font-weight: 600; border-bottom: 2px solid #eee; }
+        td { padding: 18px; border-bottom: 1px solid #eee; }
+        .dark-mode th { background: #252525; }
+
+        /* --- APPOINTMENT FORM --- */
+        .appointment-wrapper { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 50px; }
+        .form-card { background: var(--white); padding: 40px; border-radius: 25px; box-shadow: var(--shadow-lg); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 14px 20px; border-radius: 12px; border: 1.5px solid #eee; background: var(--bg-light); color: var(--text-main); transition: 0.3s; }
+        .form-group input:focus { border-color: var(--primary); }
+
+        /* --- EMERGENCY BANNER --- */
+        .emergency-banner { background: linear-gradient(45deg, #d63031, #ff7675); color: #fff; text-align: center; padding: 80px 8%; border-radius: 30px; margin-top: 40px; }
+        .hotline { font-size: 4rem; font-weight: 800; display: block; margin: 20px 0; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        /* --- FOOTER --- */
+        footer { background: #1a1a1a; color: #fff; padding: 80px 8% 30px; margin-top: 80px; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1.5fr; gap: 50px; }
+        .footer-col h4 { margin-bottom: 25px; color: var(--secondary); font-size: 1.2rem; }
+        .footer-col ul li { margin-bottom: 12px; opacity: 0.7; transition: 0.3s; cursor: pointer; }
+        .footer-col ul li:hover { opacity: 1; color: var(--primary); padding-left: 5px; }
+        
+        .scroll-top { position: fixed; bottom: 30px; right: 30px; background: var(--primary); color: #fff; width: 50px; height: 50px; border-radius: 50%; display: none; justify-content: center; align-items: center; cursor: pointer; box-shadow: var(--shadow-lg); z-index: 1000; }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 992px) {
+            .hero h1 { font-size: 2.8rem; }
+            .floating-cards, .stats, .footer-grid, .appointment-wrapper { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+            .hero { text-align: center; padding: 0 5%; }
+            .btn-secondary { margin: 15px 0 0 0; display: block; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader"><div class="spinner"></div></div>
+
+    <div class="scroll-top" id="scrollTop"><i class="fas fa-chevron-up"></i></div>
+
+    <nav id="navbar">
+        <div class="logo" onclick="switchPage('home')">
+            <i class="fas fa-hand-holding-medical"></i> MAX HOSPITAL
+        </div>
+        <ul class="nav-links">
+            <li><a onclick="switchPage('home')" id="link-home">Home</a></li>
+            <li><a onclick="switchPage('doctors')" id="link-doctors">Doctors</a></li>
+            <li><a onclick="switchPage('services')" id="link-services">Services</a></li>
+            <li><a onclick="switchPage('tests')" id="link-tests">Diagnostics</a></li>
+            <li><a onclick="switchPage('appointment')" id="link-appointment">Appointment</a></li>
+            <li><a onclick="switchPage('emergency')" id="link-emergency">Emergency</a></li>
+        </ul>
+        <div class="nav-btns">
+            <div class="theme-toggle" onclick="toggleDarkMode()"><i class="fas fa-moon"></i></div>
+            <button class="btn btn-primary" style="padding: 10px 25px;" onclick="switchPage('appointment')">Book Now</button>
+        </div>
+    </nav>
+
+    <div id="home" class="v-page active">
+        <section class="hero">
+            <div class="hero-content animate__animated animate__fadeInLeft">
+                <h1>Precision Care, <br><span style="color: var(--secondary);">Compassionate Hearts.</span></h1>
+                <p>Welcome to Max Hospital Ltd. (Chakaria Branch). Experience international standard healthcare with state-of-the-art technology and the region's top medical specialists.</p>
+                <div class="hero-btns">
+                    <button class="btn btn-primary" onclick="switchPage('appointment')">Book Appointment</button>
+                    <button class="btn btn-secondary" onclick="switchPage('doctors')">View Our Doctors</button>
+                </div>
+            </div>
+            <div class="floating-cards animate__animated animate__fadeInUp">
+                <div class="f-card">
+                    <i class="fas fa-ambulance"></i>
+                    <div><h3>24/7 Emergency</h3><p>Instant critical support</p></div>
+                </div>
+                <div class="f-card">
+                    <i class="fas fa-user-md"></i>
+                    <div><h3>Expert Doctors</h3><p>Top-tier specialists</p></div>
+                </div>
+                <div class="f-card">
+                    <i class="fas fa-vial"></i>
+                    <div><h3>Modern ICU</h3><p>Advanced life support</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="stats">
+            <div class="stat-item">
+                <h2 class="counter" data-target="50">0</h2>
+                <p>Doctors</p>
+            </div>
+            <div class="stat-item">
+                <h2 class="counter" data-target="10000">0</h2>
+                <p>Patients Treated</p>
+            </div>
+            <div class="stat-item">
+                <h2 class="counter" data-target="15">0</h2>
+                <p>Specialized Depts</p>
+            </div>
+            <div class="stat-item">
+                <h2 class="counter" data-target="24">0</h2>
+                <p>Emergency Hours</p>
+            </div>
+        </section>
+
+        <section class="container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center;">
+            <img src="https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=800" style="width: 100%; border-radius: 30px; box-shadow: var(--shadow-lg);">
+            <div>
+                <h2 style="font-size: 2.5rem; color: var(--primary);">Setting the Gold Standard in Healthcare</h2>
+                <p style="margin: 20px 0; color: var(--text-muted);">Max Hospital Ltd. is dedicated to providing high-quality, cost-effective medical care. Our Chakaria branch is equipped with digital X-ray, high-res USG, and a fully automated pathology lab.</p>
+                <ul style="margin-bottom: 30px;">
+                    <li><i class="fas fa-check-circle" style="color: var(--secondary);"></i> Experienced Dhaka-trained Specialists</li>
+                    <li><i class="fas fa-check-circle" style="color: var(--secondary);"></i> 24-Hour Emergency Operation Theater</li>
+                    <li><i class="fas fa-check-circle" style="color: var(--secondary);"></i> Modern Pharmacy & Ambulance</li>
+                </ul>
+                <button class="btn btn-primary" onclick="switchPage('services')">Explore Services</button>
+            </div>
+        </section>
+    </div>
+
+    <div id="doctors" class="v-page">
+        <div class="container">
+            <div class="section-header">
+                <h2>Our Specialist Panel</h2>
+                <p>World-class medical experts at your service in Chakaria</p>
+            </div>
+            
+            <div class="search-filter">
+                <input type="text" id="docSearch" placeholder="Search by name..." onkeyup="filterDocs()">
+                <select id="deptFilter" onchange="filterDocs()">
+                    <option value="all">All Departments</option>
+                    <option value="Medicine">Medicine</option>
+                    <option value="Gynecology">Gynecology</option>
+                    <option value="Cardiology">Cardiology</option>
+                    <option value="Pediatrics">Pediatrics</option>
+                </select>
+            </div>
+
+            <div class="doc-grid" id="doctorGrid">
+                </div>
+        </div>
+    </div>
+
+    <div id="services" class="v-page">
+        <div class="container">
+            <div class="section-header">
+                <h2>Our Medical Services</h2>
+                <p>Comprehensive healthcare solutions under one roof</p>
+            </div>
+            <div class="doc-grid">
+                <div class="card doc-info" style="padding: 40px;">
+                    <i class="fas fa-heartbeat fa-3x" style="color: var(--primary);"></i>
+                    <h3 style="margin: 20px 0;">Cardiology</h3>
+                    <p>Advanced heart care with digital ECG and specialist consultation.</p>
+                </div>
+                <div class="card doc-info" style="padding: 40px;">
+                    <i class="fas fa-baby fa-3x" style="color: var(--secondary);"></i>
+                    <h3 style="margin: 20px 0;">Pediatrics</h3>
+                    <p>Expert care for your little ones by experienced child specialists.</p>
+                </div>
+                <div class="card doc-info" style="padding: 40px;">
+                    <i class="fas fa-female fa-3x" style="color: var(--accent);"></i>
+                    <h3 style="margin: 20px 0;">Gynecology</h3>
+                    <p>Complete maternal care and high-risk pregnancy management.</p>
+                </div>
+                <div class="card doc-info" style="padding: 40px;">
+                    <i class="fas fa-procedures fa-3x" style="color: var(--primary);"></i>
+                    <h3 style="margin: 20px 0;">Surgery</h3>
+                    <p>Modern Operation Theater for minor and major surgeries.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tests" class="v-page">
+        <div class="container">
+            <div class="section-header">
+                <h2>Diagnostic Test Price List</h2>
+                <p>Transparent pricing for all pathology and radiology tests</p>
+            </div>
+            
+            <div class="table-container">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                    <input type="text" id="testSearch" placeholder="Search test name..." onkeyup="filterTests()" style="padding: 10px 20px; border-radius: 20px; border: 1px solid #ddd;">
+                    <button class="btn btn-primary" style="padding: 8px 20px;" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+                </div>
+                <table id="testTable">
+                    <thead>
+                        <tr>
+                            <th>Test Name</th>
+                            <th>Description</th>
+                            <th>Price (BDT)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="testBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="appointment" class="v-page">
+        <div class="container">
+            <div class="appointment-wrapper">
+                <div class="form-card">
+                    <h2 style="color: var(--primary); margin-bottom: 25px;">Schedule an Appointment</h2>
+                    <form id="appForm" onsubmit="handleAppointment(event)">
+                        <div class="form-group">
+                            <label>Patient Full Name</label>
+                            <input type="text" id="pName" required placeholder="Enter name">
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="tel" id="pPhone" required placeholder="01XXX XXXXXX">
+                            </div>
+                            <div class="form-group">
+                                <label>Preferred Date</label>
+                                <input type="date" id="pDate" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Select Department</label>
+                            <select id="pDept" onchange="updateDocDropdown()" required>
+                                <option value="">Choose Department</option>
+                                <option>Medicine</option>
+                                <option>Gynecology</option>
+                                <option>Cardiology</option>
+                                <option>Pediatrics</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Select Doctor</label>
+                            <select id="pDoc" required>
+                                <option value="">Choose Doctor</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Additional Message</label>
+                            <textarea id="pMsg" rows="4" placeholder="Briefly describe your symptoms..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Confirm Appointment Request</button>
+                    </form>
+                </div>
+                <div style="padding: 20px;">
+                    <h3 style="margin-bottom: 20px;">Saved Appointments</h3>
+                    <div id="savedAppts" style="max-height: 500px; overflow-y: auto;">
+                        <p style="color: var(--text-muted);">No recent appointments found.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="emergency" class="v-page">
+        <div class="container">
+            <div class="emergency-banner">
+                <h2>CRITICAL CARE HOTLINE</h2>
+                <p>Available 24/7 for Ambulance, Oxygen, and ICU Support</p>
+                <span class="hotline">01713-998201</span>
+                <a href="tel:01713998201" class="btn btn-secondary" style="background: #fff; color: #d63031; border: none; font-size: 1.2rem;">CALL NOW</a>
+            </div>
+            <div class="doc-grid" style="margin-top: 50px;">
+                <div class="f-card"><i class="fas fa-ambulance"></i> <div><h3>Ambulance</h3><p>Fast response across Chakaria</p></div></div>
+                <div class="f-card"><i class="fas fa-lungs"></i> <div><h3>Oxygen</h3><p>Central oxygen system available</p></div></div>
+                <div class="f-card"><i class="fas fa-syringe"></i> <div><h3>Pharmacy</h3><p>24-hour medicine supply</p></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="docModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <div id="modalData"></div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="logo" style="color: #fff; margin-bottom: 20px;"><i class="fas fa-hand-holding-medical"></i> MAX HOSPITAL</div>
+                <p style="opacity: 0.7;">Chakaria's leading medical diagnostic and specialist center, providing trusted healthcare since our inception. We prioritize patient care above all.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li onclick="switchPage('home')">Home</li>
+                    <li onclick="switchPage('doctors')">Our Doctors</li>
+                    <li onclick="switchPage('services')">Services</li>
+                    <li onclick="switchPage('tests')">Tests Price</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Departments</h4>
+                <ul>
+                    <li>Internal Medicine</li>
+                    <li>Child Health</li>
+                    <li>Gynecology & Obs</li>
+                    <li>Pain Management</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Us</h4>
+                <p style="opacity: 0.7;"><i class="fas fa-map-marker-alt" style="margin-right: 10px;"></i> Parvez Tower, Thana Rastar Matha, Chakaria, Cox's Bazar.</p><br>
+                <p style="opacity: 0.7;"><i class="fas fa-phone" style="margin-right: 10px;"></i> 01713-998202</p><br>
+                <p style="opacity: 0.7;"><i class="fas fa-envelope" style="margin-right: 10px;"></i> info@maxhospital.com</p>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 50px; opacity: 0.4; font-size: 0.8rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+            &copy; 2026 Max Hospital Ltd. All Rights Reserved.
+        </div>
+    </footer>
+
+    <script>
+        // --- DOCTORS DATA ---
+        const doctors = [
+            { id: 1, name: "Dr. Imran Uddin Robel", dept: "Medicine", deg: "MBBS, BCS, FCPS (Medicine)", exp: "12+ Years", img: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=400", availability: "Daily 4PM - 9PM" },
+            { id: 2, name: "Dr. Shamima Sultana", dept: "Gynecology", deg: "MBBS, BCS, DGO, FCPS-II", exp: "10+ Years", img: "https://images.unsplash.com/photo-1559839734-2b71f1536780?auto=format&fit=crop&q=80&w=400", availability: "Daily 3PM - 8PM" },
+            { id: 3, name: "Dr. M.A.I Yusuf (Sakil)", dept: "Cardiology", deg: "MBBS, BCS, MD (Cardiology)", exp: "15+ Years", img: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=400", availability: "Mon-Wed 5PM - 10PM" },
+            { id: 4, name: "Dr. Mostafa Kamal", dept: "Pediatrics", deg: "MBBS, BCS, MD (Pediatrics)", exp: "8+ Years", img: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=400", availability: "Daily 10AM - 2PM" },
+            { id: 5, name: "Dr. Mohiuddin Mazed", dept: "Medicine", deg: "MBBS, BCS, FCPS (Internal Medicine)", exp: "9+ Years", img: "https://images.unsplash.com/photo-1582750433449-648ed127bb54?auto=format&fit=crop&q=80&w=400", availability: "Tue-Fri 4PM - 9PM" },
+            { id: 6, name: "Dr. Biswajit Ray", dept: "Pediatrics", deg: "MBBS, DCH (Pedi)", exp: "11+ Years", img: "https://plus.unsplash.com/premium_photo-1661766718556-13c2efac1388?auto=format&fit=crop&q=80&w=400", availability: "Sun-Thu 5PM - 9PM" }
+        ];
+
+        // --- DIAGNOSTIC TESTS DATA ---
+        const tests = [
+            { name: "Complete Blood Count (CBC)", desc: "Overall health check and infections", price: 450 },
+            { name: "Blood Sugar (R/F)", desc: "Diabetes screening", price: 150 },
+            { name: "Lipid Profile", desc: "Cholesterol & heart health", price: 1200 },
+            { name: "USG (Whole Abdomen)", desc: "Internal organ imaging", price: 1500 },
+            { name: "Digital X-Ray (Chest)", desc: "Lung & bone checkup", price: 500 },
+            { name: "ECG", desc: "Heart rhythm monitor", price: 400 },
+            { name: "HBsAg (Screening)", desc: "Hepatitis B test", price: 300 }
+        ];
+
+        // --- NAVIGATION SYSTEM ---
+        function switchPage(pageId) {
+            document.querySelectorAll('.v-page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(link => link.classList.remove('active'));
+            
+            document.getElementById(pageId).classList.add('active');
+            if(document.getElementById('link-' + pageId)) {
+                document.getElementById('link-' + pageId).classList.add('active');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- THEME TOGGLE ---
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const icon = document.querySelector('.theme-toggle i');
+            if(document.body.classList.contains('dark-mode')) {
+                icon.className = 'fas fa-sun';
+            } else {
+                icon.className = 'fas fa-moon';
+            }
+        }
+
+        // --- DOCTORS RENDER & FILTER ---
+        function renderDocs(data) {
+            const grid = document.getElementById('doctorGrid');
+            grid.innerHTML = data.map(doc => `
+                <div class="doc-card animate__animated animate__fadeIn">
+                    <img src="${doc.img}" class="doc-img" alt="${doc.name}">
+                    <div class="doc-info">
+                        <h3>${doc.name}</h3>
+                        <p><strong>${doc.dept} Specialist</strong></p>
+                        <p>${doc.deg}</p>
+                        <button class="btn btn-primary" onclick="openDocModal(${doc.id})">View Profile</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterDocs() {
+            const name = document.getElementById('docSearch').value.toLowerCase();
+            const dept = document.getElementById('deptFilter').value;
+            const filtered = doctors.filter(doc => {
+                const matchName = doc.name.toLowerCase().includes(name);
+                const matchDept = dept === 'all' || doc.dept === dept;
+                return matchName && matchDept;
+            });
+            renderDocs(filtered);
+        }
+
+        // --- TEST TABLE RENDER & FILTER ---
+        function renderTests(data) {
+            const body = document.getElementById('testBody');
+            body.innerHTML = data.map(t => `
+                <tr>
+                    <td><strong>${t.name}</strong></td>
+                    <td>${t.desc}</td>
+                    <td style="color: var(--primary); font-weight: 700;">${t.price} /-</td>
+                </tr>
+            `).join('');
+        }
+
+        function filterTests() {
+            const query = document.getElementById('testSearch').value.toLowerCase();
+            const filtered = tests.filter(t => t.name.toLowerCase().includes(query));
+            renderTests(filtered);
+        }
+
+        // --- MODAL SYSTEM ---
+        function openDocModal(id) {
+            const doc = doctors.find(d => d.id === id);
+            const modal = document.getElementById('docModal');
+            const dataBox = document.getElementById('modalData');
+            dataBox.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                    <img src="${doc.img}" style="width: 100%; border-radius: 20px;">
+                    <div>
+                        <h2 style="color: var(--primary);">${doc.name}</h2>
+                        <p><strong>${doc.dept}</strong></p>
+                        <p style="margin: 15px 0;">${doc.deg}</p>
+                        <p><strong>Experience:</strong> ${doc.exp}</p>
+                        <p><strong>Availability:</strong> ${doc.availability}</p>
+                        <button class="btn btn-primary" style="margin-top: 25px; width: 100%;" onclick="closeModal(); switchPage('appointment');">Book Appointment</button>
+                    </div>
+                </div>
+            `;
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('docModal').style.display = 'none';
+        }
+
+        // --- APPOINTMENT SYSTEM ---
+        function updateDocDropdown() {
+            const dept = document.getElementById('pDept').value;
+            const docSelect = document.getElementById('pDoc');
+            docSelect.innerHTML = '<option value="">Choose Doctor</option>';
+            const filtered = doctors.filter(d => d.dept === dept);
+            filtered.forEach(d => {
+                docSelect.innerHTML += `<option value="${d.name}">${d.name}</option>`;
+            });
+        }
+
+        function handleAppointment(e) {
+            e.preventDefault();
+            const appt = {
+                name: document.getElementById('pName').value,
+                phone: document.getElementById('pPhone').value,
+                date: document.getElementById('pDate').value,
+                doctor: document.getElementById('pDoc').value
+            };
+            let apps = JSON.parse(localStorage.getItem('max_appointments') || '[]');
+            apps.unshift(appt);
+            localStorage.setItem('max_appointments', JSON.stringify(apps.slice(0, 5)));
+            alert("Success! Your appointment request has been sent to our desk. We will call you back shortly.");
+            e.target.reset();
+            displaySavedAppointments();
+        }
+
+        function displaySavedAppointments() {
+            const box = document.getElementById('savedAppts');
+            const apps = JSON.parse(localStorage.getItem('max_appointments') || '[]');
+            if(apps.length === 0) return;
+            box.innerHTML = apps.map(a => `
+                <div style="background: var(--bg-light); padding: 15px; border-radius: 12px; margin-bottom: 10px; border-left: 4px solid var(--primary);">
+                    <p><strong>${a.doctor}</strong></p>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">${a.date}</p>
+                </div>
+            `).join('');
+        }
+
+        // --- COUNTER ANIMATION ---
+        function startCounters() {
+            const counters = document.querySelectorAll('.counter');
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const updateCount = () => {
+                    const count = +counter.innerText;
+                    const speed = 200;
+                    const inc = target / speed;
+                    if (count < target) {
+                        counter.innerText = Math.ceil(count + inc);
+                        setTimeout(updateCount, 10);
+                    } else {
+                        counter.innerText = target + '+';
+                    }
+                };
+                updateCount();
+            });
+        }
+
+        // --- INITIALIZATION ---
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            const scrollBtn = document.getElementById('scrollTop');
+            if(window.scrollY > 50) {
+                nav.classList.add('sticky');
+                scrollBtn.style.display = 'flex';
+            } else {
+                nav.classList.remove('sticky');
+                scrollBtn.style.display = 'none';
+            }
+        });
+
+        document.getElementById('scrollTop').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById('loader').style.display = 'none';
+                startCounters();
+            }, 1500);
+            renderDocs(doctors);
+            renderTests(tests);
+            displaySavedAppointments();
+        };
+    </script>
+</body>
+</html>
